@@ -1,0 +1,79 @@
+schema_version: repo-map.v1
+commit: 87daee7                      # repo commit this map describes; a mismatch flags a stale map
+
+protected:                           # paths the coding agent must not edit
+  - .codex/
+  - docs/prd.md
+  - docs/ard.md
+
+layers:
+  backend:
+    backend/api/__init__.py: "Backend API package marker for the private preview application."
+    backend/api/demo_auth.py: "Demo account and session router under /api/demo; get_demo_account() exposes configured credentials, create_demo_session() validates exact JSON credentials and sets the app cookie, delete_demo_session() invalidates and clears it."
+    backend/api/demo_home.py: "Guarded demo home router; serve_home() serves built /home only for valid app sessions, get_demo_home() returns sample orders from SAMPLE_ORDERS or sanitized auth/unavailable errors."
+    backend/api/demo_security.py: "Shared preview security helpers: ApiError/api_error(), exact host/origin checks, JSON media validation, session_store(), and has_valid_session() for the demo_session cookie."
+    backend/api/main.py: "FastAPI entry point; creates app, registers demo auth/home routers, enforces configured preview Host, applies no-store headers, serves /api/health, /login, and Vite /assets."
+    backend/api/preview_config.py: "Environment-backed preview settings; validates PREVIEW_ORIGIN, derives host, and returns DemoAccount/PreviewConfig from DEMO_EMAIL, DEMO_PASSWORD, and PREVIEW_ORIGIN."
+    backend/api/sessions.py: "Thread-safe in-process opaque session storage; SessionStore.create(), lookup(), invalidate(), expiry purge, and SESSION_TTL_SECONDS one-hour lifetime."
+
+  frontend:
+    frontend/index.html: "Vite HTML shell; declares the Private Demo Login page and loads /src/main.jsx into #root."
+    frontend/src/App.jsx: "Top-level React app; tracks /login versus /home, handles transient signed-out notices, and renders DemoShell with Login or Home."
+    frontend/src/components/DemoShell.jsx: "Shared application chrome with skip link, brand/nav state, light/dark theme toggle, and footer around page content."
+    frontend/src/demoApi.js: "Frontend same-origin API client; fetches demo account/home data, creates and deletes demo sessions, and navigates to /home or /login."
+    frontend/src/main.jsx: "React bootstrap; mounts App under StrictMode into the root element."
+    frontend/src/pages/Home.jsx: "Guarded home page; loads /api/demo/home with abort handling, renders sample order rows/status chips, handles retryable home errors, and signs out via DELETE /api/demo/session."
+    frontend/src/pages/Login.jsx: "Login page; loads runtime demo credentials, validates email/password fields, supports Use demo account, submits sign-in, handles safe retry/error states, and shows signed-out feedback."
+    frontend/src/styles.css: "Application stylesheet for the login/home shell, responsive layout, theme states, form feedback, order table, status chips, and accessibility affordances."
+
+  tests:
+    backend/tests/test_demo_home_and_sign_out.py: "pytest/httpx coverage for guarded /home and /api/demo/home, sign-out cookie clearing, independent browser sessions, fixed expiry boundaries, and process restart behavior."
+    backend/tests/test_demo_sign_in.py: "pytest/httpx coverage for runtime demo account exposure, exact credential matching, origin/media validation, secure host-only cookies, sanitized 5xx errors, SessionStore expiry, and frontend source secret-storage checks."
+    backend/tests/test_health.py: "pytest/httpx health and preview boundary tests for /api/health, host enforcement, no CORS headers, explicit /login and /assets serving, and absence of root SPA fallback."
+    e2e/features/feat-000-foundation.feature: "Gherkin scenarios for foundation health and isolated development login-shell availability."
+    e2e/features/feat-001-demo-sign-in.feature: "Gherkin scenarios for demo account display, autofill, successful sign-in, credential recovery, validation errors, and retryable account/session failures."
+    e2e/features/feat-002-demo-home-and-sign-out.feature: "Gherkin scenarios for guarded sample home access, stale/unsigned redirects, sign-out, independent profiles, retryable failures, and repeated sign-out."
+    e2e/fixtures/feat-000-foundation.seed.json: "Seed expectations for FEAT-000 health and login-shell checks, including /api/health status/body and login title."
+    e2e/fixtures/feat-001-demo-sign-in.seed.json: "Seed account/session fixtures for FEAT-001: demo credentials, wrong credentials, empty/malformed input, unavailable services, UI messages, and FAC mappings."
+    e2e/fixtures/feat-002-demo-home-and-sign-out.seed.json: "Seed browser profiles, app-session states, sample orders, unauthorized/unavailable home responses, sign-out responses, and FAC mappings for FEAT-002."
+    e2e/support/demoHomeSeed.ts: "Playwright seed helpers for FEAT-002; loads home/sign-out fixtures and provides signInWithDisplayedDemoAccount(), expectSampleHome(), expectNoSampleHome(), cookie, and browser sign-out utilities."
+    e2e/support/demoSignInSeed.ts: "Playwright seed helpers for FEAT-001; loads demo sign-in seed JSON and returns account/session fixtures by id."
+    e2e/support/foundationSeed.ts: "Playwright seed helpers for FEAT-000; loads foundation seed JSON and selects health or login-shell checks for a FAC id."
+    e2e/tests/feat-000/fac-001.spec.ts: "Playwright test for FAC-001 health; requests backend /api/health and verifies status/body through Gherkin-aligned steps."
+    e2e/tests/feat-000/fac-002.spec.ts: "Playwright test for FAC-002 isolated development; opens /login through Vite and verifies login shell plus proxied /api/health."
+    e2e/tests/feat-001/fac-001.spec.ts: "Playwright test for FAC-001 sign-in; verifies runtime demo account label, email, and password render after loading."
+    e2e/tests/feat-001/fac-002.spec.ts: "Playwright test for FAC-002 sign-in; verifies Use demo account fills fields, shows confirmation, and sends no POST."
+    e2e/tests/feat-001/fac-003.spec.ts: "Playwright tests for FAC-003 sign-in; verify manual and autofilled demo credentials POST the expected payload and navigate to /home on success."
+    e2e/tests/feat-001/fac-004.spec.ts: "Playwright tests for FAC-004 sign-in recovery; wrong email/password show credential errors, stay on /login, then recover with the demo account."
+    e2e/tests/feat-001/fac-005.spec.ts: "Playwright tests for FAC-005 client validation; empty, missing, and malformed credential cases show field errors without sending sign-in requests."
+    e2e/tests/feat-001/fac-006.spec.ts: "Playwright tests for FAC-006 retry behavior; unavailable account loading and first failed sign-in are retried explicitly before success."
+    e2e/tests/feat-002/fac-001.spec.ts: "Playwright test for FAC-001 home; owner and developer browser contexts sign in and see the same sample orders including a pending order."
+    e2e/tests/feat-002/fac-002.spec.ts: "Playwright test for FAC-002 home guard; unsigned reviewers are redirected to /login and direct home data requests return unauthorized with no orders."
+    e2e/tests/feat-002/fac-003.spec.ts: "Playwright test for FAC-003 stale sessions; synthetic stale cookies lose home content and return reviewers to /login."
+    e2e/tests/feat-002/fac-004.spec.ts: "Playwright test for FAC-004 sign-out/sign-in; verified sign-out returns to login with confirmation and allows re-entry without a host check-in prompt."
+    e2e/tests/feat-002/fac-005.spec.ts: "Playwright test for FAC-005 profile isolation; current browser sign-out clears only its app session while another signed-in browser still sees sample home."
+    e2e/tests/feat-002/fac-006.spec.ts: "Playwright tests for FAC-006 retry behavior; home data and sign-out unavailable states show safe errors and recover only after explicit retry."
+    e2e/tests/feat-002/fac-007.spec.ts: "Playwright test for FAC-007 repeated sign-out; stale app-session cookie DELETE returns 204 with an empty body and clears the cookie."
+    frontend/src/App.test.jsx: "Jest/Testing Library coverage for app routing, login shell, account autofill, validation/retry flows, home rendering, sign-out retry, and signed-out notice behavior."
+    frontend/src/__mocks__/styleMock.js: "Jest CSS module mock exporting an empty object for stylesheet imports."
+    frontend/src/demoApi.test.js: "Jest tests for same-origin relative demo API calls, JSON POST/DELETE contracts, home unauthorized handling, fetch errors, and navigation helpers."
+    frontend/src/setupTests.js: "Jest setup file that imports @testing-library/jest-dom matchers."
+
+  config:
+    .gitignore: "Repository ignore rules for local env files, validation reports, dependency directories, build outputs, caches, virtualenvs, databases, logs, and editor/OS files."
+    backend/pytest.ini: "pytest configuration; sets pythonpath to the backend package root and enables asyncio auto mode."
+    backend/requirements.txt: "Pinned backend dependencies for FastAPI, Uvicorn, Pydantic settings, httpx, pytest, pytest-asyncio, Ruff, Bandit, and Semgrep."
+    buildiq.preview.json: "BuildIQ preview process manifest defining the backend FastAPI process and frontend npm process with health path and working directories."
+    e2e/.gitignore: "E2E ignore rules for Playwright test results, reports, temporary files, node_modules, and local databases."
+    e2e/package.json: "Playwright e2e package metadata with the test script and pinned @playwright/test dependency."
+    e2e/playwright.config.ts: "Playwright configuration; runs Chromium tests and starts backend/frontend web servers with demo credentials and Vite API proxying."
+    frontend/eslint.config.js: "ESLint flat config for frontend JavaScript/JSX with React, hooks, browser/Jest globals, and build/dependency ignores."
+    frontend/package.json: "Frontend package metadata; declares Vite/React/Jest/ESLint dependencies and dev, build, preview, lint, test, coverage, and audit scripts."
+    frontend/vite.config.js: "Vite config for React; proxies /api requests to VITE_API_PROXY_TARGET or localhost:8000 and enables Jest-friendly dependency optimization."
+
+  docs:
+    README.md: "Project overview and local/shared preview instructions, BuildIQ process manifest notes, and provider verification checklist for the private demo scaffold."
+    backend/README.md: "Backend preview boundary notes for running uvicorn, /api/health, gated shared deployment, and provider evidence requirements."
+    context/repo-map.yaml: "Repository map for coding agents; records protected paths, HEAD short SHA, and one-line descriptions of tracked non-lock source, test, config, and docs files."
+    docs/ard.md: "Architecture requirements and decisions for host-managed invite-only access, isolated FastAPI/React processes, demo credentials, app sessions, logging, and validation gates."
+    docs/prd.md: "Product requirements for a no-cost private demo login preview, demo sign-in, guarded home/sign-out behavior, provider verification, and acceptance criteria."
