@@ -1,0 +1,297 @@
+{
+  "feature": "FEAT-002",
+  "routes": {
+    "login": "/login",
+    "home": "/home"
+  },
+  "linkedFixtures": {
+    "demoSignInAccount": "demo-account-success"
+  },
+  "browserProfiles": {
+    "owner-browser": {
+      "persona": "business owner",
+      "hostAccess": "invited",
+      "appSession": "signed-in"
+    },
+    "developer-browser": {
+      "persona": "developer",
+      "hostAccess": "invited",
+      "appSession": "signed-in"
+    },
+    "unsigned-reviewer-browser": {
+      "persona": "invited reviewer",
+      "hostAccess": "invited",
+      "appSession": "signed-out"
+    },
+    "stale-reviewer-browser": {
+      "persona": "invited reviewer",
+      "hostAccess": "invited",
+      "appSession": "stale"
+    },
+    "current-reviewer-browser": {
+      "persona": "invited reviewer",
+      "hostAccess": "invited",
+      "appSession": "signed-in"
+    },
+    "other-reviewer-browser": {
+      "persona": "invited reviewer",
+      "hostAccess": "invited",
+      "appSession": "signed-in"
+    }
+  },
+  "sessionStates": {
+    "app-session-signed-in": {
+      "state": "signed-in",
+      "cookie": {
+        "name": "demo_session",
+        "present": true,
+        "syntheticValue": "signed-in-app-session"
+      },
+      "expected": {
+        "canRequestHome": true
+      }
+    },
+    "app-session-signed-out": {
+      "state": "signed-out",
+      "cookie": {
+        "name": "demo_session",
+        "present": false
+      },
+      "expected": {
+        "canRequestHome": false
+      }
+    },
+    "app-session-stale": {
+      "state": "stale",
+      "cookie": {
+        "name": "demo_session",
+        "present": true,
+        "syntheticValue": "stale-app-session"
+      },
+      "expected": {
+        "canRequestHome": false,
+        "clearsHomeContent": true,
+        "destination": "/login"
+      }
+    }
+  },
+  "homeFixtures": {
+    "home-success-sample-orders": {
+      "method": "GET",
+      "path": "/api/demo/home",
+      "response": {
+        "status": 200,
+        "body": {
+          "sampleLabel": "Sample data",
+          "orders": [
+            {
+              "order": "DEMO-104",
+              "status": "Completed",
+              "amountCents": 12800
+            },
+            {
+              "order": "DEMO-105",
+              "status": "Pending",
+              "amountCents": 6450
+            },
+            {
+              "order": "DEMO-106",
+              "status": "Completed",
+              "amountCents": 9200
+            }
+          ]
+        }
+      },
+      "expected": {
+        "displayedSampleLabel": "Sample data",
+        "orderCount": 3,
+        "pendingOrderCount": 1,
+        "amounts": [
+          "128.00",
+          "64.50",
+          "92.00"
+        ]
+      }
+    },
+    "home-unauthorized-no-orders": {
+      "method": "GET",
+      "path": "/api/demo/home",
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthorized",
+          "message": "Demo session is required."
+        }
+      },
+      "expected": {
+        "destination": "/login",
+        "orderCount": 0
+      }
+    },
+    "home-unavailable-then-success": {
+      "method": "GET",
+      "path": "/api/demo/home",
+      "responses": [
+        {
+          "status": 503,
+          "body": {
+            "code": "server_unavailable",
+            "message": "Demo home is unavailable."
+          }
+        },
+        {
+          "status": 200,
+          "body": {
+            "sampleLabel": "Sample data",
+            "orders": [
+              {
+                "order": "DEMO-104",
+                "status": "Completed",
+                "amountCents": 12800
+              },
+              {
+                "order": "DEMO-105",
+                "status": "Pending",
+                "amountCents": 6450
+              },
+              {
+                "order": "DEMO-106",
+                "status": "Completed",
+                "amountCents": 9200
+              }
+            ]
+          }
+        }
+      ],
+      "expected": {
+        "message": "Demo home is unavailable. Try again.",
+        "retryLabel": "Retry",
+        "orderCountBeforeRetry": 0,
+        "orderCountAfterRetry": 3
+      }
+    }
+  },
+  "signOutFixtures": {
+    "sign-out-success": {
+      "method": "DELETE",
+      "path": "/api/demo/session",
+      "response": {
+        "status": 204,
+        "body": null,
+        "clearsCookie": {
+          "name": "demo_session",
+          "path": "/",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax",
+          "domain": null
+        }
+      },
+      "expected": {
+        "destination": "/login",
+        "signedOutConfirmation": "You’re signed out of the demo.",
+        "accountLabel": "Demo only"
+      }
+    },
+    "sign-out-unavailable-then-success": {
+      "method": "DELETE",
+      "path": "/api/demo/session",
+      "responses": [
+        {
+          "status": 503,
+          "body": {
+            "code": "server_unavailable",
+            "message": "Demo sign-out is unavailable."
+          }
+        },
+        {
+          "status": 204,
+          "body": null,
+          "clearsCookie": {
+            "name": "demo_session",
+            "path": "/",
+            "secure": true,
+            "httpOnly": true,
+            "sameSite": "Lax",
+            "domain": null
+          }
+        }
+      ],
+      "expected": {
+        "message": "We could not sign you out right now. Try again.",
+        "staysOnHomeBeforeRetry": true,
+        "successConfirmationBeforeRetry": false,
+        "destinationAfterRetry": "/login"
+      }
+    },
+    "sign-out-already-gone": {
+      "method": "DELETE",
+      "path": "/api/demo/session",
+      "response": {
+        "status": 204,
+        "body": null,
+        "clearsCookie": {
+          "name": "demo_session",
+          "path": "/",
+          "secure": true,
+          "httpOnly": true,
+          "sameSite": "Lax",
+          "domain": null
+        }
+      },
+      "expected": {
+        "bodyIsEmpty": true
+      }
+    }
+  },
+  "loginExpectations": {
+    "accountLabel": "Demo only",
+    "signedOutConfirmation": "You’re signed out of the demo.",
+    "hostCheckInPromptAfterAppSignIn": false
+  },
+  "scenarios": {
+    "FAC-001": [
+      "owner-browser",
+      "developer-browser",
+      "app-session-signed-in",
+      "home-success-sample-orders"
+    ],
+    "FAC-002": [
+      "unsigned-reviewer-browser",
+      "app-session-signed-out",
+      "home-unauthorized-no-orders"
+    ],
+    "FAC-003": [
+      "stale-reviewer-browser",
+      "app-session-stale",
+      "home-unauthorized-no-orders"
+    ],
+    "FAC-004": [
+      "current-reviewer-browser",
+      "app-session-signed-in",
+      "home-success-sample-orders",
+      "sign-out-success",
+      "demo-account-success"
+    ],
+    "FAC-005": [
+      "current-reviewer-browser",
+      "other-reviewer-browser",
+      "app-session-signed-in",
+      "app-session-signed-out",
+      "home-success-sample-orders",
+      "home-unauthorized-no-orders",
+      "sign-out-success"
+    ],
+    "FAC-006": [
+      "current-reviewer-browser",
+      "app-session-signed-in",
+      "home-unavailable-then-success",
+      "sign-out-unavailable-then-success"
+    ],
+    "FAC-007": [
+      "current-reviewer-browser",
+      "app-session-stale",
+      "sign-out-already-gone"
+    ]
+  }
+}
