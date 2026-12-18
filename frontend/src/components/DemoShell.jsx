@@ -9,13 +9,14 @@ function LockMark() {
   );
 }
 
-export default function DemoShell({ children }) {
+export default function DemoShell({ children, currentPage = 'login' }) {
   const [isDark, setIsDark] = useState(false);
   const themeLabel = isDark ? 'Switch to light theme' : 'Switch to dark theme';
+  const isHome = currentPage === 'home';
 
   return (
     <div className={isDark ? 'app-canvas dark' : 'app-canvas'}>
-      <a className="skip-link" href="#login-content">
+      <a className="skip-link" href="#demo-content">
         Skip to content
       </a>
       <div className="demo-shell">
@@ -25,9 +26,15 @@ export default function DemoShell({ children }) {
             <span>Private Demo Login</span>
           </a>
           <nav className="demo-nav" aria-label="Primary">
-            <a href="/login" aria-current="page">
-              Sign in
-            </a>
+            {isHome ? (
+              <a href="/home" aria-current="page">
+                Home
+              </a>
+            ) : (
+              <a href="/login" aria-current="page">
+                Sign in
+              </a>
+            )}
             <button
               className="theme-toggle"
               type="button"
@@ -40,7 +47,7 @@ export default function DemoShell({ children }) {
             </button>
           </nav>
         </header>
-        <main id="login-content" className="login-content" tabIndex="-1">
+        <main id="demo-content" className="demo-content" tabIndex="-1">
           {children}
         </main>
         <footer className="demo-footer">
