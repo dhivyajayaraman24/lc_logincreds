@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
@@ -24,10 +25,20 @@ export default [
       },
     },
     plugins: {
+      react,
       'react-hooks': reactHooks,
     },
     rules: {
+      'react/jsx-uses-vars': 'error',
       ...reactHooks.configs.recommended.rules,
+    },
+  },
+  {
+    files: ['*.config.js'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
     },
   },
 ];

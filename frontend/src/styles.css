@@ -11,11 +11,6 @@ body {
   background: #f5f7fb;
 }
 
-button,
-input {
-  font: inherit;
-}
-
 .login-shell {
   display: grid;
   min-height: 100vh;
@@ -40,29 +35,7 @@ input {
 }
 
 h1 {
-  margin: 0 0 24px;
+  margin: 0;
   font-size: 1.6rem;
   line-height: 1.2;
-}
-
-.login-form {
-  display: grid;
-  gap: 10px;
-}
-
-.login-form input {
-  min-height: 42px;
-  padding: 8px 10px;
-  border: 1px solid #bac4d1;
-  border-radius: 6px;
-}
-
-.login-form button {
-  min-height: 42px;
-  margin-top: 10px;
-  border: 0;
-  border-radius: 6px;
-  color: #ffffff;
-  background: #2157a4;
-  font-weight: 700;
 }
