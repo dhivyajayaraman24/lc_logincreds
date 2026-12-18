@@ -1,0 +1,38 @@
+{
+  "feature": "FEAT-000",
+  "checks": {
+    "health": {
+      "id": "health",
+      "routePath": "/api/health",
+      "expected": {
+        "status": 200,
+        "body": {
+          "status": "ok"
+        }
+      }
+    },
+    "login-shell": {
+      "id": "login-shell",
+      "routePath": "/login",
+      "expected": {
+        "shellTitle": "Private Demo Login",
+        "health": {
+          "routePath": "/api/health",
+          "status": 200,
+          "body": {
+            "status": "ok"
+          }
+        }
+      }
+    }
+  },
+  "scenarios": {
+    "FAC-001": [
+      "health"
+    ],
+    "FAC-002": [
+      "login-shell",
+      "health"
+    ]
+  }
+}
