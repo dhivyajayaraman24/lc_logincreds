@@ -21,7 +21,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        'python -m pip install -r requirements.txt && python -m uvicorn api.main:app --host 127.0.0.1 --port 8000',
+        'python -m pip install -r requirements.txt && DEMO_EMAIL=xyz@gmail.com DEMO_PASSWORD=xyz PREVIEW_ORIGIN=http://127.0.0.1:5173 python -m uvicorn api.main:app --host 127.0.0.1 --port 8000',
       cwd: '../backend',
       url: 'http://127.0.0.1:8000/api/health',
       reuseExistingServer: false,
