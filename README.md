@@ -80,17 +80,33 @@ Keep these paths and scripts stable for later BuildIQ features.
 
 ## Provider Verification Checklist
 
-Before sharing any review environment, verify and record evidence for the
-selected no-cost provider:
+Before sharing any private review environment, verify and record evidence for
+the selected no-cost provider and the deployed preview:
 
-- Per-reviewer invitations and reviewer removal are available.
-- Deny-by-default access covers every route, including `/login` and
-  `/api/health`.
-- Private connectivity is used between the gateway and app process.
-- TLS is enforced across network hops.
-- Provider records, configuration, and logs are encrypted at rest.
-- Host logs, app logs, reviewer records, and default retention windows are
-  documented.
+- The host is suitable for a no-cost private preview and remains a verified
+  release blocker until OQ-001 / ARC-OQ-001 evidence exists.
+- Signed-out visitors and uninvited visitors are denied for pages, assets, and
+  every API route, including `/login`, `/home`, `/assets/*`, `/api/health`, and
+  `/api/demo/*`.
+- Invited owner and developer journeys are verified separately on the shared
+  FastAPI preview origin using the shown demo values, with independent app
+  sessions and successful sign-out/retry behavior.
+- Removing an invited reviewer denies that reviewer without affecting other
+  invited users.
+- There is no public backend, alternate ingress, browser provider SDK, external
+  provider API call, production auth connection, production data connection, or
+  CORS-based bypass.
+- TLS is enforced for the host gateway and any hop to the app process.
+- Host logs and app logs are separate. Host identities appear only in host
+  diagnostic records, and review is on demand using host-default retention.
+- Provider log access, default retention, redaction, and encryption-at-rest
+  capabilities are documented.
+- Build artifacts and source bundles exclude demo credential literals. The
+  browser does not persist the app session token or home content in local
+  storage, session storage, IndexedDB, or a readable cookie.
+- BuildIQ build/lint checks, unit coverage, security checks, and the guarded
+  page/API integration evidence are current.
 
-This checklist is intentionally provider-neutral and is not marked passed by
-this scaffold.
+This checklist is intentionally provider-neutral and is not provider automation.
+Do not share the preview until this evidence exists. Repeat the relevant checks
+after any host access policy, demo session, sign-in flow, or home view change.
