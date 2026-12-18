@@ -1,0 +1,198 @@
+{
+  "feature": "FEAT-001",
+  "routes": {
+    "login": "/login",
+    "home": "/home"
+  },
+  "accountFixtures": {
+    "demo-account-success": {
+      "method": "GET",
+      "path": "/api/demo/account",
+      "response": {
+        "status": 200,
+        "body": {
+          "label": "Demo only",
+          "email": "xyz@gmail.com",
+          "password": "xyz"
+        }
+      },
+      "expected": {
+        "displayedLabel": "Demo only",
+        "displayedEmail": "xyz@gmail.com",
+        "displayedPassword": "xyz"
+      }
+    },
+    "demo-account-unavailable": {
+      "method": "GET",
+      "path": "/api/demo/account",
+      "response": {
+        "status": 503,
+        "body": {
+          "code": "server_unavailable",
+          "message": "Demo account is unavailable."
+        }
+      },
+      "expected": {
+        "message": "Demo account is unavailable. Try again in a moment.",
+        "retryLabel": "Retry"
+      }
+    }
+  },
+  "sessionFixtures": {
+    "session-correct-pair": {
+      "method": "POST",
+      "path": "/api/demo/session",
+      "request": {
+        "email": "xyz@gmail.com",
+        "password": "xyz"
+      },
+      "response": {
+        "status": 204,
+        "body": null
+      },
+      "expected": {
+        "destination": "/home"
+      }
+    },
+    "session-wrong-email": {
+      "method": "POST",
+      "path": "/api/demo/session",
+      "request": {
+        "email": "reviewer@example.com",
+        "password": "xyz"
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "invalid_credentials",
+          "message": "Invalid credentials."
+        }
+      },
+      "expected": {
+        "message": "Email or password is incorrect. Try again or use the demo account.",
+        "remainingPath": "/login"
+      }
+    },
+    "session-wrong-password": {
+      "method": "POST",
+      "path": "/api/demo/session",
+      "request": {
+        "email": "xyz@gmail.com",
+        "password": "not-the-demo-password"
+      },
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "invalid_credentials",
+          "message": "Invalid credentials."
+        }
+      },
+      "expected": {
+        "message": "Email or password is incorrect. Try again or use the demo account.",
+        "remainingPath": "/login"
+      }
+    },
+    "session-both-empty": {
+      "method": "POST",
+      "path": "/api/demo/session",
+      "request": {
+        "email": "",
+        "password": ""
+      },
+      "expected": {
+        "message": "Enter your email and password.",
+        "submissionSent": false
+      }
+    },
+    "session-email-missing": {
+      "method": "POST",
+      "path": "/api/demo/session",
+      "request": {
+        "email": "",
+        "password": "xyz"
+      },
+      "expected": {
+        "message": "Enter your email.",
+        "submissionSent": false
+      }
+    },
+    "session-password-missing": {
+      "method": "POST",
+      "path": "/api/demo/session",
+      "request": {
+        "email": "xyz@gmail.com",
+        "password": ""
+      },
+      "expected": {
+        "message": "Enter your password.",
+        "submissionSent": false
+      }
+    },
+    "session-malformed-email": {
+      "method": "POST",
+      "path": "/api/demo/session",
+      "request": {
+        "email": "not-an-email",
+        "password": "xyz"
+      },
+      "expected": {
+        "message": "Enter an email address, such as the one shown in the demo account.",
+        "submissionSent": false
+      }
+    },
+    "session-service-unavailable": {
+      "method": "POST",
+      "path": "/api/demo/session",
+      "request": {
+        "email": "xyz@gmail.com",
+        "password": "xyz"
+      },
+      "response": {
+        "status": 503,
+        "body": {
+          "code": "server_unavailable",
+          "message": "Demo sign-in is unavailable."
+        }
+      },
+      "expected": {
+        "message": "We could not sign you in right now. Try again.",
+        "remainingPath": "/login"
+      }
+    }
+  },
+  "uiExpectations": {
+    "autofillConfirmation": "Demo credentials filled. Select Sign in to continue.",
+    "signInButton": "Sign in",
+    "useDemoAccountButton": "Use demo account"
+  },
+  "scenarios": {
+    "FAC-001": [
+      "demo-account-success"
+    ],
+    "FAC-002": [
+      "demo-account-success"
+    ],
+    "FAC-003": [
+      "demo-account-success",
+      "session-correct-pair"
+    ],
+    "FAC-004": [
+      "demo-account-success",
+      "session-wrong-email",
+      "session-wrong-password",
+      "session-correct-pair"
+    ],
+    "FAC-005": [
+      "session-both-empty",
+      "session-email-missing",
+      "session-password-missing",
+      "session-malformed-email"
+    ],
+    "FAC-006": [
+      "demo-account-unavailable",
+      "demo-account-success",
+      "session-service-unavailable",
+      "session-correct-pair"
+    ]
+  }
+}
