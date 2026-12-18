@@ -17,6 +17,7 @@ const WRONG_CREDENTIALS_MESSAGE =
   'Email or password is incorrect. Try again or use the demo account.';
 const UNAVAILABLE_MESSAGE = 'We could not sign you in right now. Try again.';
 const AUTOFILL_MESSAGE = 'Demo credentials filled. Select Sign in to continue.';
+const SIGNED_OUT_MESSAGE = 'You’re signed out of the demo.';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function validateCredentials(email, password) {
@@ -70,7 +71,7 @@ function CredentialRow({ label, value, isSecret }) {
   );
 }
 
-export default function Login() {
+export default function Login({ signedOutNotice = false }) {
   const emailId = useId();
   const passwordId = useId();
   const errorId = useId();
@@ -83,12 +84,20 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [account, setAccount] = useState(null);
   const [accountStatus, setAccountStatus] = useState('loading');
-  const [feedback, setFeedback] = useState({ type: '', message: '' });
+  const [feedback, setFeedback] = useState(() =>
+    signedOutNotice
+      ? { type: 'status', message: SIGNED_OUT_MESSAGE }
+      : { type: '', message: '' },
+  );
   const [invalidFields, setInvalidFields] = useState({
     email: false,
     password: false,
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    document.title = 'Sign in · Private Demo Login';
+  }, []);
 
   useEffect(() => {
     let isActive = true;
@@ -320,7 +329,7 @@ export default function Login() {
           </p>
 
           {isAccountLoading ? (
-            <p className="account-notice" role="status">
+            <p className="account-notice" aria-live="polite">
               Loading demo account...
             </p>
           ) : null}

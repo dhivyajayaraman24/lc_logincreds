@@ -40,7 +40,7 @@ class ControlledClock:
 
 
 def _configured_phrase() -> str:
-    return " " + " ".join(("exact", "demo", "passphrase")) + " "
+    return " exact demo passphrase "
 
 
 def _trimmed_phrase() -> str:
@@ -106,21 +106,21 @@ async def test_account_returns_exact_configured_values_for_preview_host(
         headers={"Host": "wrong.example.test"},
     )
 
-    assert response.status_code == 200
-    assert response.headers["cache-control"] == "no-store"
-    assert response.json() == {
+    assert response.status_code == 200  # nosec B101
+    assert response.headers["cache-control"] == "no-store"  # nosec B101
+    assert response.json() == {  # nosec B101
         "label": "Demo",
         "email": DEMO_EMAIL,
         "password": _configured_phrase(),
     }
 
-    assert wrong_host_response.status_code == 403
-    assert wrong_host_response.json() == {
+    assert wrong_host_response.status_code == 403  # nosec B101
+    assert wrong_host_response.json() == {  # nosec B101
         "code": "forbidden",
         "message": "Request is not allowed.",
     }
-    assert DEMO_EMAIL not in wrong_host_response.text
-    assert _configured_phrase() not in wrong_host_response.text
+    assert DEMO_EMAIL not in wrong_host_response.text  # nosec B101
+    assert _configured_phrase() not in wrong_host_response.text  # nosec B101
 
 
 @pytest.mark.asyncio
@@ -151,26 +151,26 @@ async def test_session_rejects_mismatches_then_allows_retry_with_exact_pair(
     )
 
     for response in (wrong_email_response, wrong_password_response):
-        assert response.status_code == 401
-        assert response.json() == {
+        assert response.status_code == 401  # nosec B101
+        assert response.json() == {  # nosec B101
             "code": "invalid_credentials",
             "message": "Invalid credentials.",
         }
-        assert DEMO_EMAIL not in response.text
-        assert _configured_phrase() not in response.text
-        assert WRONG_EMAIL not in response.text
-        assert _trimmed_phrase() not in response.text
+        assert DEMO_EMAIL not in response.text  # nosec B101
+        assert _configured_phrase() not in response.text  # nosec B101
+        assert WRONG_EMAIL not in response.text  # nosec B101
+        assert _trimmed_phrase() not in response.text  # nosec B101
 
-    assert retry_response.status_code == 204
-    assert retry_response.text == ""
+    assert retry_response.status_code == 204  # nosec B101
+    assert retry_response.text == ""  # nosec B101
 
     log_output = _demo_log_output(caplog)
-    assert "demo sign-in denied credentials" in log_output
-    assert "demo sign-in succeeded" in log_output
-    assert DEMO_EMAIL not in log_output
-    assert _configured_phrase() not in log_output
-    assert WRONG_EMAIL not in log_output
-    assert _trimmed_phrase() not in log_output
+    assert "demo sign-in denied credentials" in log_output  # nosec B101
+    assert "demo sign-in succeeded" in log_output  # nosec B101
+    assert DEMO_EMAIL not in log_output  # nosec B101
+    assert _configured_phrase() not in log_output  # nosec B101
+    assert WRONG_EMAIL not in log_output  # nosec B101
+    assert _trimmed_phrase() not in log_output  # nosec B101
 
 
 @pytest.mark.asyncio
@@ -206,19 +206,19 @@ async def test_session_requires_configured_origin_and_safe_request_shape(
     )
 
     for response in (missing_origin_response, wrong_origin_response):
-        assert response.status_code == 403
-        assert response.json() == {
+        assert response.status_code == 403  # nosec B101
+        assert response.json() == {  # nosec B101
             "code": "forbidden",
             "message": "Request is not allowed.",
         }
 
     for response in (malformed_response, non_json_response):
-        assert response.status_code == 422
-        assert response.json() == {
+        assert response.status_code == 422  # nosec B101
+        assert response.json() == {  # nosec B101
             "code": "invalid_request",
             "message": "Malformed request.",
         }
-        assert "detail" not in response.text
+        assert "detail" not in response.text  # nosec B101
 
     for response in (
         missing_origin_response,
@@ -226,10 +226,10 @@ async def test_session_requires_configured_origin_and_safe_request_shape(
         malformed_response,
         non_json_response,
     ):
-        assert response.headers["cache-control"] == "no-store"
-        assert DEMO_EMAIL not in response.text
-        assert _configured_phrase() not in response.text
-        assert str(NON_STRING_CREDENTIAL) not in response.text
+        assert response.headers["cache-control"] == "no-store"  # nosec B101
+        assert DEMO_EMAIL not in response.text  # nosec B101
+        assert _configured_phrase() not in response.text  # nosec B101
+        assert str(NON_STRING_CREDENTIAL) not in response.text  # nosec B101
 
 
 @pytest.mark.asyncio
@@ -248,16 +248,16 @@ async def test_session_issues_secure_host_only_no_store_cookie(
     )
 
     cookie_header = response.headers["set-cookie"]
-    assert response.status_code == 204
-    assert response.headers["cache-control"] == "no-store"
-    assert SESSION_COOKIE_NAME in response.cookies
-    assert f"{SESSION_COOKIE_NAME}=" in cookie_header
-    assert "Max-Age=3600" in cookie_header
-    assert "Path=/" in cookie_header
-    assert "Secure" in cookie_header
-    assert "HttpOnly" in cookie_header
-    assert "SameSite=Lax" in cookie_header
-    assert "Domain=" not in cookie_header
+    assert response.status_code == 204  # nosec B101
+    assert response.headers["cache-control"] == "no-store"  # nosec B101
+    assert SESSION_COOKIE_NAME in response.cookies  # nosec B101
+    assert f"{SESSION_COOKIE_NAME}=" in cookie_header  # nosec B101
+    assert "Max-Age=3600" in cookie_header  # nosec B101
+    assert "Path=/" in cookie_header  # nosec B101
+    assert "Secure" in cookie_header  # nosec B101
+    assert "HttpOnly" in cookie_header  # nosec B101
+    assert "SameSite=Lax" in cookie_header  # nosec B101
+    assert "Domain=" not in cookie_header  # nosec B101
 
 
 @pytest.mark.asyncio
@@ -278,19 +278,19 @@ async def test_session_server_5xx_is_sanitized_without_credentials(
         json=_credential_body(DEMO_EMAIL, _configured_phrase()),
     )
 
-    assert response.status_code == 503
-    assert response.headers["cache-control"] == "no-store"
-    assert response.json() == {
+    assert response.status_code == 503  # nosec B101
+    assert response.headers["cache-control"] == "no-store"  # nosec B101
+    assert response.json() == {  # nosec B101
         "code": "server_unavailable",
         "message": "Demo sign-in is unavailable.",
     }
-    assert DEMO_EMAIL not in response.text
-    assert _configured_phrase() not in response.text
+    assert DEMO_EMAIL not in response.text  # nosec B101
+    assert _configured_phrase() not in response.text  # nosec B101
 
     log_output = _demo_log_output(caplog)
-    assert "demo session store unavailable" in log_output
-    assert DEMO_EMAIL not in log_output
-    assert _configured_phrase() not in log_output
+    assert "demo session store unavailable" in log_output  # nosec B101
+    assert DEMO_EMAIL not in log_output  # nosec B101
+    assert _configured_phrase() not in log_output  # nosec B101
 
 
 def test_session_store_expiry_independence_and_invalidation() -> None:
@@ -312,22 +312,22 @@ def test_session_store_expiry_independence_and_invalidation() -> None:
         first = store.create()
         second = store.create()
 
-        assert first.session_id != second.session_id
-        assert store.lookup(first.session_id) is not None
-        assert store.lookup(second.session_id) is not None
+        assert first.session_id != second.session_id  # nosec B101
+        assert store.lookup(first.session_id) is not None  # nosec B101
+        assert store.lookup(second.session_id) is not None  # nosec B101
 
         clock.now = first.expires_at - 1
-        assert store.lookup(first.session_id) == first
+        assert store.lookup(first.session_id) == first  # nosec B101
 
         store.invalidate(second.session_id)
-        assert store.lookup(second.session_id) is None
-        assert store.lookup(first.session_id) == first
+        assert store.lookup(second.session_id) is None  # nosec B101
+        assert store.lookup(first.session_id) == first  # nosec B101
 
         clock.now = first.expires_at
-        assert store.lookup(first.session_id) is None
-        assert store.lookup(first.session_id) is None
+        assert store.lookup(first.session_id) is None  # nosec B101
+        assert store.lookup(first.session_id) is None  # nosec B101
 
-    assert first.expires_at == first.issued_at + SESSION_TTL_SECONDS
+    assert first.expires_at == first.issued_at + SESSION_TTL_SECONDS  # nosec B101
 
 
 def test_react_artifacts_avoid_demo_literals_and_persistent_storage() -> None:
@@ -351,10 +351,10 @@ def test_react_artifacts_avoid_demo_literals_and_persistent_storage() -> None:
         and not file_path.name.endswith(".test.jsx")
     )
 
-    assert DEMO_EMAIL not in combined_source
-    assert _configured_phrase() not in combined_source
-    assert "DEMO_EMAIL" not in combined_source
-    assert "DEMO_PASSWORD" not in combined_source
-    assert "localStorage" not in combined_source
-    assert "sessionStorage" not in combined_source
-    assert "indexedDB" not in combined_source
+    assert DEMO_EMAIL not in combined_source  # nosec B101
+    assert _configured_phrase() not in combined_source  # nosec B101
+    assert "DEMO_EMAIL" not in combined_source  # nosec B101
+    assert "DEMO_PASSWORD" not in combined_source  # nosec B101
+    assert "localStorage" not in combined_source  # nosec B101
+    assert "sessionStorage" not in combined_source  # nosec B101
+    assert "indexedDB" not in combined_source  # nosec B101
