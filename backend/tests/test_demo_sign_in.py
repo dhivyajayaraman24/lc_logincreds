@@ -16,8 +16,8 @@ RUN_ID = "acb74594ce2448ea90fd6b38e965f213"
 TASK_ID = "TASK-001"
 PREVIEW_ORIGIN = "https://preview.example.test"
 DEMO_EMAIL = "reviewer@example.test"
-DEMO_SIGN_IN_VALUE = " exact " + "".join(("pass", "word", " "))
-WRONG_SIGN_IN_VALUE = "".join(("wr", "ong"))
+DEMO_SIGN_IN_VALUE = " exact password "
+WRONG_SIGN_IN_VALUE = "wrong"
 MALFORMED_SIGN_IN_VALUE = 12345
 
 
