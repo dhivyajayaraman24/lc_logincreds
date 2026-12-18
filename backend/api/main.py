@@ -14,6 +14,9 @@ from fastapi import FastAPI, HTTPException, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from api.demo_auth import router as demo_auth_router
+from api.sessions import SessionStore
+
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
 WORKSPACE_ROOT = BACKEND_ROOT.parent
 FRONTEND_DIST = WORKSPACE_ROOT / "frontend" / "dist"
@@ -34,6 +37,21 @@ app = FastAPI(
     redoc_url=None,
     openapi_url=None,
 )
+app.state.demo_sessions = SessionStore()
+app.include_router(demo_auth_router)
+
+
+@app.middleware("http")
+async def add_sensitive_no_store(request, call_next):
+    """Prevent browser/proxy storage for login and demo auth responses."""
+
+    response = await call_next(request)
+    if request.url.path == "/login" or request.url.path.startswith(
+        "/api/demo",
+    ):
+        response.headers["Cache-Control"] = "no-store"
+
+    return response
 
 
 @app.get(
