@@ -1,12 +1,12 @@
 import './styles.css';
 
+import DemoShell from './components/DemoShell.jsx';
+import Login from './pages/Login.jsx';
+
 export default function App() {
   return (
-    <main className="login-shell" aria-labelledby="login-title">
-      <section className="login-panel">
-        <p className="eyebrow">Private preview</p>
-        <h1 id="login-title">Private Demo Login</h1>
-      </section>
-    </main>
+    <DemoShell>
+      <Login />
+    </DemoShell>
   );
 }
