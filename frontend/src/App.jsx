@@ -6,30 +6,20 @@ import DemoShell from './components/DemoShell.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/Login.jsx';
 
-const SIGNED_OUT_NOTICE_KEY = 'privateDemoSignedOut';
+const SIGNED_OUT_QUERY_KEY = 'signedOut';
 
 function hasSignedOutNotice() {
   const hasHistoryNotice = Boolean(window.history.state?.demoSignedOut);
-  let hasStoredNotice = false;
+  const query = new URLSearchParams(window.location.search);
 
-  try {
-    hasStoredNotice =
-      window.sessionStorage.getItem(SIGNED_OUT_NOTICE_KEY) === 'true';
-  } catch {
-    hasStoredNotice = false;
-  }
-
-  return hasHistoryNotice || hasStoredNotice;
+  return hasHistoryNotice || query.get(SIGNED_OUT_QUERY_KEY) === '1';
 }
 
 function clearSignedOutNotice() {
-  try {
-    window.sessionStorage.removeItem(SIGNED_OUT_NOTICE_KEY);
-  } catch {
-    // Storage availability is not required for the demo login flow.
-  }
-
-  if (window.history.state?.demoSignedOut) {
+  if (
+    window.history.state?.demoSignedOut
+    || window.location.search.includes(`${SIGNED_OUT_QUERY_KEY}=1`)
+  ) {
     window.history.replaceState(null, '', window.location.pathname);
   }
 }

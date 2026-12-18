@@ -70,12 +70,8 @@ export function navigateToHome() {
 
 export function replaceWithLogin(options = {}) {
   if (options.state?.demoSignedOut) {
-    try {
-      window.sessionStorage.setItem('privateDemoSignedOut', 'true');
-    } catch {
-      // The sign-out already succeeded; navigation should continue without
-      // requiring client-side storage.
-    }
+    window.location.replace('/login?signedOut=1');
+    return;
   }
 
   window.location.replace('/login');
